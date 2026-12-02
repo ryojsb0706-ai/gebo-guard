@@ -1,4 +1,25 @@
 __d(function(_g,r,_i,a,_m,_e,d){"use strict";function e(e){return e&&e.__esModule?e:{default:e}}Object.defineProperty(_e,'__esModule',{value:!0}),Object.defineProperty(_e,"default",{enumerable:!0,get:function(){return v}});var t=r(d[0]),o=r(d[1]);r(d[2]);var n=e(r(d[3])),s=e(r(d[4])),i=e(r(d[5])),l=e(r(d[6])),u=r(d[7]),c=e(r(d[8])),h=e(r(d[9])),f=e(r(d[10])),g=r(d[11]),p=r(d[12]),m=r(d[13]),b=r(d[14]),y=r(d[15]),x=r(d[16]);const S=64,j=92;
+const expressionReady=Object.create(null),expressionImages=[];
+const expressionPath=(character,expression)=>"/gebo-guard/assets/portrait-"+character+"-"+expression+".webp";
+if(typeof Image!=="undefined"){
+  for(const character of ["yuri","coco"])for(const expression of ["normal","alert","panic","brace","relief"]){
+    const url=expressionPath(character,expression),img=new Image();
+    img.onload=()=>{expressionReady[url]=true};
+    img.onerror=()=>{expressionReady[url]=false};
+    expressionImages.push(img);
+    img.src=url;
+  }
+}
+function selectExpression(game,character,active,gauge,time,pose){
+  if(game.over&&gauge>=100)return pose.open>.15?"panic":"brace";
+  if(game.finished)return "relief";
+  if(game.over)return "alert";
+  if(gauge>=80||active&&(game.hold||game.rush))return "brace";
+  if(gauge>=60||active&&time-game.lastMiss<.6)return "panic";
+  if(gauge>=30)return "alert";
+  if(active&&time-game.lastRelief<.8)return "relief";
+  return "normal";
+}
 function retchPose(t,failed,gauge,character){
   const phase=character==="coco"?.12:0;
   const q=Math.max(0,t-phase);
@@ -38,6 +59,9 @@ function v(){const e=(0,t.useLocalSearchParams)(),v=(0,b.getStage)(Number(e.stag
   const pose=retchPose(Z.over?ee-Z.overAt:Math.max(0,ee),failed,gauge,character);
   const mouthY=character==="yuri"?67:56;
   const shoulderY=character==="yuri"?102:91;
+  const expression=selectExpression(Z,character,active,gauge,ee,pose);
+  const preferred=expressionPath(character,expression),normal=expressionPath(character,"normal");
+  const newPortrait=expressionReady[preferred]?preferred:expressionReady[normal]?normal:null;
   const portraitSize=size*2.05;
   const shiftX=size*(.035*pose.bend+.009*pose.tremor);
   const shiftY=size*(.115*pose.bend-.055*pose.brace+.045*pose.heave);
@@ -46,8 +70,8 @@ function v(){const e=(0,t.useLocalSearchParams)(),v=(0,b.getStage)(Number(e.stag
   const originX=size/2,originY=size*2/3;
   return (0,x.jsxs)(i.default,{style:{position:"absolute",left:index*size,top:($-size*1.2)/2,width:size,height:size*1.2,overflow:failed?"visible":"hidden"},children:[
     (0,x.jsxs)("div",{style:{position:"absolute",inset:0,pointerEvents:"none",transformOrigin:originX+"px "+originY+"px",transform:"translate("+shiftX+"px,"+shiftY+"px) rotate("+angle+"deg) scale(1,"+squash+")",willChange:failed?"transform":"auto"},children:[
-      (0,x.jsx)("img",{src:`/gebo-guard/assets/portrait-${character}-play.png`,alt:character==="yuri"?"ユリ":"ココ",style:{position:"absolute",width:portraitSize,height:portraitSize,left:(size-portraitSize)/2,top:originY-portraitSize*mouthY/160,clipPath:`inset(0 0 ${(160-shoulderY)*100/160}% 0)`,imageRendering:"pixelated",opacity:active||failed?1:.72,filter:failed?"saturate("+(.86-.19*pose.bend)+")":"none"}}),
-      failed&&pose.open>.02?(0,x.jsx)("div",{style:{position:"absolute",left:originX,top:originY,width:size*(.075+.035*pose.heave)*pose.open,height:size*(.035+.075*pose.heave)*pose.open,transform:"translate(-50%,-50%)",borderRadius:"45% 45% 55% 55%",background:"#512b32",boxShadow:"inset 0 -2px 0 #ac6264",opacity:pose.open}}):null
+      (0,x.jsx)("img",{src:newPortrait||`/gebo-guard/assets/portrait-${character}-play.png`,alt:character==="yuri"?"ユリ":"ココ",style:{position:"absolute",...(newPortrait?{width:size*1.10,height:size*1.10*4/3,left:originX-size*1.10*(character==="yuri"?.47:.62),top:originY-size*1.10*4/3*.50,clipPath:"inset(0 0 20% 0)",imageRendering:"auto"}:{width:portraitSize,height:portraitSize,left:(size-portraitSize)/2,top:originY-portraitSize*mouthY/160,clipPath:`inset(0 0 ${(160-shoulderY)*100/160}% 0)`,imageRendering:"pixelated"}),opacity:active||failed?1:.72,filter:failed?"saturate("+(.86-.19*pose.bend)+")":"none"}}),
+      failed&&!newPortrait&&pose.open>.02?(0,x.jsx)("div",{style:{position:"absolute",left:originX,top:originY,width:size*(.075+.035*pose.heave)*pose.open,height:size*(.035+.075*pose.heave)*pose.open,transform:"translate(-50%,-50%)",borderRadius:"45% 45% 55% 55%",background:"#512b32",boxShadow:"inset 0 -2px 0 #ac6264",opacity:pose.open}}):null
     ]}),
     failed?(0,x.jsx)("svg",{width:size,height:size*1.2,style:{position:"absolute",left:0,top:0,overflow:"visible",pointerEvents:"none"},children:(0,x.jsx)("g",{transform:"translate("+(originX+shiftX)+" "+(originY+shiftY)+")",children:retchSpray(pose.q,size)})}):null,
     active&&!Z.over?(0,x.jsx)(h.default,{guard:ie,size}):null
