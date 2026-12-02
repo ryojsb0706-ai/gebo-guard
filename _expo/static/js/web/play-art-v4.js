@@ -32,16 +32,11 @@ function GuardPortrait({character,solo,active,guarding,ended,danger}) {
         children:(0,x.jsxs)("g",{
           shapeRendering:"crispEdges",
           style:{
-            opacity:guarding ? 1 : 0,
-            transform:guarding ? "translate(0px, 0px)" : "translate(22px, 33px)",
+            opacity:guarding ? 1 : active && !ended ? .92 : 0,
+            transform:guarding ? "translate(0px, 0px)" : "translate(23px, 47px)",
             transition:guarding ? "transform 85ms ease-out, opacity 45ms" : "transform 120ms ease-in, opacity 100ms"
           },
-          children:[
-            (0,x.jsx)("path",{d:"M0-5H3V-8H6V-10H10V-9H14V-6H17V-2H20V5H23V11H20V14H13V11H10V7H6V4H2V1H0Z",fill:"#fff3df",stroke:"#30213b",strokeWidth:2}),
-            (0,x.jsx)("path",{d:"M3 0H8V3H12V6H15V10H20V12H14V10H11V6H7V3H3Z",fill:"#dba8bb"}),
-            (0,x.jsx)("path",{d:"M5-7H7V-2H5ZM9-8H11V-3H9ZM13-6H15V-1H13Z",fill:"#e5bec8"}),
-            (0,x.jsx)("path",{d:"M14 10H20V8H22V12H20V14H14Z",fill:yuri ? "#ef83b2" : "#619cfa"})
-          ]
+          children:(0,x.jsx)("image",{href:"/gebo-guard/assets/guard-hand-pixel.svg",x:-2,y:-10,width:33,height:33})
         })
       },side))
     ]
